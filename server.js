@@ -8,6 +8,10 @@ import { createClient } from "@supabase/supabase-js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+//==================================================
+// CONFIG
+//==================================================
+
 const requiredEnv = [
   "SUPABASE_URL",
   "SUPABASE_SERVICE_ROLE_KEY",
@@ -36,9 +40,20 @@ const app = express();
 const PORT = process.env.PORT || 10000;
 const ROBLOX_INGEST_KEY = process.env.ROBLOX_INGEST_KEY;
 
+//==================================================
+// MIDDLEWARE
+//==================================================
+
 app.disable("x-powered-by");
+
 app.use(express.json({ limit: "32kb" }));
-app.use(express.static(__dirname));
+
+// บังคับให้ API ตอบ JSON
+app.use("/api", (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  next();
+});
 
 //==================================================
 // HELPERS
@@ -56,7 +71,10 @@ function validRobloxId(id) {
 }
 
 function cryptoSafeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string") return false;
+  if (typeof a !== "string" || typeof b !== "string") {
+    return false;
+  }
+
   if (a.length !== b.length) return false;
 
   let result = 0;
@@ -165,11 +183,11 @@ function userResponse(user, avatar) {
 }
 
 //==================================================
-// HEALTH
+// HEALTH CHECK
 //==================================================
 
 app.get("/api/health", (req, res) => {
-  res.json({
+  return res.status(200).json({
     ok: true,
     service: "DUCK CITY WHITELIST",
     status: "online"
@@ -177,7 +195,7 @@ app.get("/api/health", (req, res) => {
 });
 
 //==================================================
-// LOOKUP ROBLOX USERNAME
+// ROBLOX USERNAME LOOKUP
 //==================================================
 
 app.post("/api/roblox/lookup", async (req, res) => {
@@ -202,7 +220,7 @@ app.post("/api/roblox/lookup", async (req, res) => {
 
     const avatar = await getRobloxAvatar(user.id);
 
-    return res.json({
+    return res.status(200).json({
       ok: true,
       user: userResponse(user, avatar)
     });
@@ -218,7 +236,7 @@ app.post("/api/roblox/lookup", async (req, res) => {
 });
 
 //==================================================
-// OLD AVATAR API - KEEP COMPATIBILITY
+// OLD AVATAR API
 //==================================================
 
 app.get("/api/roblox/avatar/:userId", async (req, res) => {
@@ -234,7 +252,7 @@ app.get("/api/roblox/avatar/:userId", async (req, res) => {
 
     const avatar = await getRobloxAvatar(user.id);
 
-    return res.json({
+    return res.status(200).json({
       ok: true,
       ...userResponse(user, avatar)
     });
@@ -282,7 +300,7 @@ app.post("/api/register", async (req, res) => {
       });
     }
 
-    // ตรวจสอบ Username กับ Roblox อีกครั้งจาก Server
+    // ตรวจสอบ Roblox Username จาก Roblox API อีกครั้ง
     const user = await getRobloxUserByUsername(robloxUsername);
 
     if (!user) {
@@ -412,7 +430,7 @@ app.post(
         });
       }
 
-      return res.json({
+      return res.status(200).json({
         ok: true,
         whitelisted: Boolean(data)
       });
@@ -429,15 +447,82 @@ app.post(
 );
 
 //==================================================
+// API 404 - MUST BE BEFORE FRONTEND
+//==================================================
+
+app.use("/api", (req, res) => {
+  return res.status(404).json({
+    ok: false,
+    message: "API endpoint not found",
+    path: req.originalUrl
+  });
+});
+
+//==================================================
+// INVALID JSON HANDLER
+//==================================================
+
+app.use((err, req, res, next) => {
+  if (req.originalUrl.startsWith("/api")) {
+    console.error("[API ERROR]", err.message);
+
+    return res.status(err.status || 400).json({
+      ok: false,
+      message: "ข้อมูลที่ส่งมาไม่ถูกต้อง"
+    });
+  }
+
+  next(err);
+});
+
+//==================================================
 // FRONTEND
 //==================================================
 
-app.get(/.*/, (req, res) => {
+app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
 //==================================================
-// START
+// STATIC FILES
+//==================================================
+
+app.use(express.static(__dirname));
+
+//==================================================
+// PAGE 404
+//==================================================
+
+app.use((req, res) => {
+  if (req.accepts("html")) {
+    return res.status(404).send("Page not found");
+  }
+
+  return res.status(404).json({
+    ok: false,
+    message: "Not found"
+  });
+});
+
+//==================================================
+// GLOBAL ERROR HANDLER
+//==================================================
+
+app.use((err, req, res, next) => {
+  console.error("[SERVER ERROR]", err);
+
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  return res.status(500).json({
+    ok: false,
+    message: "Internal server error"
+  });
+});
+
+//==================================================
+// START SERVER
 //==================================================
 
 app.listen(PORT, "0.0.0.0", () => {
@@ -445,5 +530,6 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log(" DUCK CITY WHITELIST");
   console.log(` Server running on port ${PORT}`);
   console.log(" Username registration enabled");
+  console.log(" API JSON protection enabled");
   console.log("----------------------------------");
 });
