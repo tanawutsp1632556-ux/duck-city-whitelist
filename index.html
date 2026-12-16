@@ -1,226 +1,680 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b0b0b">
-  <title>DUCK CITY | Whitelist Registration</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Oxanium:wght@500;600;700;800&display=swap');
-    :root{--bg:#090909;--panel:#111;--panel2:#171717;--line:#292929;--yellow:#f5c400;--yellow2:#ffdf42;--text:#f5f5f5;--muted:#929292;--danger:#ff6262;--green:#62d69a}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,rgba(245,196,0,.12),transparent 42%),var(--bg);color:var(--text);font-family:'Kanit',sans-serif;display:flex;align-items:center;justify-content:center;padding:34px 16px;overflow-x:hidden}
-    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
-    .shell{width:min(100%,560px);position:relative}
-    .topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding:0 3px}
-    .brand{display:flex;align-items:center;gap:11px}
-    .mark{width:42px;height:42px;border-radius:12px;background:var(--yellow);color:#111;display:grid;place-items:center;font:800 21px Oxanium,sans-serif;box-shadow:0 0 28px rgba(245,196,0,.18)}
-    .brandname{font:800 19px Oxanium,sans-serif;letter-spacing:1.5px}
-    .brandname span{color:var(--yellow)}
-    .status{display:flex;align-items:center;gap:7px;color:#aaa;font-size:12px;letter-spacing:.4px}
-    .dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px rgba(98,214,154,.6)}
-    .card{background:linear-gradient(145deg,rgba(23,23,23,.98),rgba(13,13,13,.99));border:1px solid #303030;border-radius:20px;overflow:hidden;box-shadow:0 28px 90px rgba(0,0,0,.55)}
-    .hero{padding:30px 34px 25px;border-bottom:1px solid var(--line);position:relative}
-    .hero:after{content:"";position:absolute;right:0;top:0;width:150px;height:3px;background:linear-gradient(90deg,transparent,var(--yellow))}
-    .eyebrow{color:var(--yellow);font:700 11px Oxanium,sans-serif;letter-spacing:2.5px;margin-bottom:10px}
-    h1{font-size:31px;line-height:1.2;margin:0 0 7px;font-weight:600}
-    h1 span{color:var(--yellow)}
-    .sub{margin:0;color:var(--muted);font-size:13px;font-weight:300}
-    form{padding:27px 34px 30px}
-    .section-title{font-size:12px;color:var(--yellow);font-weight:500;letter-spacing:1px;margin:0 0 16px;text-transform:uppercase}
-    .field{margin-bottom:17px}
-    label{display:block;font-size:13px;color:#d5d5d5;margin-bottom:8px}
-    .input-wrap{position:relative}
-    input{width:100%;height:49px;border:1px solid #333;border-radius:10px;background:#0b0b0b;color:#fff;padding:0 14px;font:400 14px Kanit,sans-serif;outline:none;transition:.2s}
-    input::placeholder{color:#666}
-    input:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(245,196,0,.09)}
-    .profile{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid #303030;background:#0b0b0b;border-radius:12px;margin:5px 0 19px;min-height:74px}
-    .avatar{width:48px;height:48px;border-radius:10px;background:#202020;object-fit:cover;border:1px solid #3b3b3b}
-    .profile-name{font-size:14px;font-weight:500}
-    .profile-id{font-size:11px;color:var(--muted);margin-top:2px}
-    .profile-hint{font-size:12px;color:#777}
-    .btn-secondary{height:40px;padding:0 14px;border-radius:9px;border:1px solid #444;background:#1a1a1a;color:#ddd;font:500 12px Kanit,sans-serif;cursor:pointer;white-space:nowrap;transition:.2s}
-    .btn-secondary:hover{border-color:var(--yellow);color:var(--yellow)}
-    .submit{width:100%;height:52px;border:0;border-radius:10px;background:var(--yellow);color:#111;font:700 15px Kanit,sans-serif;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:22px}
-    .submit:hover{background:var(--yellow2);transform:translateY(-1px);box-shadow:0 8px 26px rgba(245,196,0,.18)}
-    .submit:disabled{opacity:.55;cursor:wait;transform:none;box-shadow:none}
-    .message{display:none;padding:11px 13px;border-radius:9px;font-size:12px;margin-top:15px;line-height:1.55}
-    .message.show{display:block}
-    .message.error{color:#ffaaaa;background:rgba(255,98,98,.08);border:1px solid rgba(255,98,98,.25)}
-    .message.success{color:#a8f0ca;background:rgba(98,214,154,.08);border:1px solid rgba(98,214,154,.25)}
-    .foot{display:flex;justify-content:space-between;gap:10px;padding:15px 34px;border-top:1px solid var(--line);color:#666;font-size:10px;letter-spacing:.4px}
-    .foot strong{color:#aaa;font-weight:500}
-    .required{color:var(--yellow)}
-    @media(max-width:520px){body{padding:18px 12px}.hero{padding:25px 22px 21px}form{padding:23px 22px 25px}.foot{padding:14px 22px}h1{font-size:27px}.topline{margin-bottom:13px}.status{font-size:10px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070708">
+<title>DUCK CITY | Whitelist</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  color-scheme: dark;
+  --bg: #070708;
+  --panel: #101012;
+  --panel-elevated: #161619;
+  --input-bg: #0a0a0c;
+  --line: #232328;
+  --line-hover: #383842;
+  --gold: #f5c400;
+  --gold-bright: #ffd633;
+  --gold-dim: #b89200;
+  --gold-glow: rgba(245, 196, 0, 0.16);
+  --text: #f7f7f8;
+  --muted: #8e8e98;
+  --dim: #5c5c66;
+  --green: #4ade80;
+  --red: #ff6b6b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font: 14px/1.55 "Inter", "IBM Plex Sans Thai", sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 65% 45% at 50% -12%, rgba(245, 196, 0, 0.14), transparent 65%),
+    radial-gradient(circle at 90% 90%, rgba(245, 196, 0, 0.05), transparent 45%),
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  padding: 36px 22px;
+  display: grid;
+  place-items: center;
+}
+
+.shell {
+  width: min(1140px, 100%);
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 4px 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold-dim));
+  color: #09090b;
+  font-weight: 900;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  letter-spacing: -0.04em;
+  box-shadow: 0 4px 16px rgba(245, 196, 0, 0.28);
+}
+
+.brand {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: var(--text);
+}
+
+.brand span {
+  color: var(--gold);
+}
+
+.topmeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.topmeta::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+}
+
+/* Main Grid */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(350px, 0.88fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.panel {
+  position: relative;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, rgba(22, 22, 26, 0.96), rgba(11, 11, 13, 0.99));
+  border-radius: 20px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 28px;
+  right: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 196, 0, 0.45), transparent);
+}
+
+/* Form Section */
+.form-panel {
+  padding: 36px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 12px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(245, 196, 0, 0.08);
+  border: 1px solid rgba(245, 196, 0, 0.2);
+}
+
+h1 {
+  font-size: 28px;
+  line-height: 1.25;
+  margin: 0 0 8px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.sub {
+  margin: 0 0 30px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.field {
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  color: #d4d4dc;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin: 0 0 8px;
+}
+
+input {
+  width: 100%;
+  height: 50px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--input-bg);
+  color: var(--text);
+  padding: 0 16px;
+  font: 500 14px "Inter", "IBM Plex Sans Thai", sans-serif;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+input::placeholder {
+  color: var(--dim);
+}
+
+input:hover {
+  border-color: var(--line-hover);
+}
+
+input:focus {
+  border-color: var(--gold);
+  background: #0d0d10;
+  box-shadow: 0 0 0 3px var(--gold-glow);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 124px;
+  gap: 14px;
+}
+
+.idrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 114px;
+  gap: 8px;
+}
+
+button {
+  height: 50px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  padding: 0 16px;
+  font: 700 12.5px "Inter", "IBM Plex Sans Thai", sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.lookup {
+  background: #19191e;
+  color: var(--gold);
+  border-color: rgba(245, 196, 0, 0.35);
+}
+
+.lookup:hover:not(:disabled) {
+  background: rgba(245, 196, 0, 0.12);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.submit {
+  width: 100%;
+  margin-top: 6px;
+  background: linear-gradient(110deg, var(--gold-bright) 0%, var(--gold) 55%, #d9ab00 100%);
+  color: #09090b;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 10px 28px rgba(245, 196, 0, 0.22);
+}
+
+.submit:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 34px rgba(245, 196, 0, 0.34);
+}
+
+.submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.status {
+  min-height: 22px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dim);
+  flex-shrink: 0;
+}
+
+.status.good {
+  color: var(--green);
+  border-color: rgba(74, 222, 128, 0.28);
+  background: rgba(74, 222, 128, 0.06);
+}
+
+.status.good::before {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.status.bad {
+  color: var(--red);
+  border-color: rgba(255, 107, 107, 0.28);
+  background: rgba(255, 107, 107, 0.06);
+}
+
+.status.bad::before {
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
+}
+
+.smallnote {
+  font-size: 11.5px;
+  color: var(--dim);
+  margin: 12px 2px 0;
+}
+
+/* Preview Section */
+.preview-panel {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(245, 196, 0, 0.06), transparent 65%),
+    linear-gradient(160deg, rgba(18, 18, 22, 0.96), rgba(9, 9, 11, 0.99));
+}
+
+.preview-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.preview-label span:last-child {
+  color: var(--gold);
+  background: rgba(245, 196, 0, 0.1);
+  border: 1px solid rgba(245, 196, 0, 0.22);
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+
+/* ID Card */
+.idcard {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 396px;
+  border: 1px solid rgba(245, 196, 0, 0.38);
+  border-radius: 18px;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(245, 196, 0, 0.16) 0%, transparent 52%),
+    linear-gradient(145deg, #18181c 0%, #0e0e11 52%, #08080a 100%);
+  box-shadow:
+    0 25px 60px rgba(0, 0, 0, 0.9),
+    0 0 40px rgba(245, 196, 0, 0.07),
+    inset 0 1px 0 rgba(255, 214, 51, 0.22);
+}
+
+.idcard::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 320px;
+  height: 320px;
+  border: 1px solid rgba(245, 196, 0, 0.08);
+  border-radius: 50%;
+  right: -135px;
+  top: -155px;
+  box-shadow:
+    0 0 0 24px rgba(245, 196, 0, 0.04),
+    0 0 0 52px rgba(245, 196, 0, 0.025);
+}
+
+.idcard::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #997900, var(--gold-bright), #997900);
+}
+
+.cardtop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.cardbrand {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: #ffffff;
+}
+
+.cardbrand small {
+  display: block;
+  font-size: 8.5px;
+  color: var(--gold);
+  letter-spacing: 0.24em;
+  margin-top: 4px;
+  font-weight: 700;
+}
+
+.cardtype {
+  text-align: right;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #a1a1aa;
+  line-height: 1.4;
+}
+
+.cardbody {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  margin-top: 34px;
+}
+
+.portrait-wrap {
+  width: 126px;
+  height: 158px;
+  border: 1px solid rgba(245, 196, 0, 0.4);
+  border-radius: 11px;
+  background: linear-gradient(155deg, #1d1d22, #0c0c0e);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.7);
+}
+
+.portrait-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: none;
+}
+
+.portrait-placeholder {
+  text-align: center;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 8px;
+}
+
+.portrait-placeholder strong {
+  display: block;
+  font-size: 30px;
+  font-weight: 900;
+  color: rgba(245, 196, 0, 0.38);
+  margin-bottom: 6px;
+  letter-spacing: -0.03em;
+}
+
+.cardinfo {
+  min-width: 0;
+}
+
+.info-label {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  opacity: 0.85;
+  margin-bottom: 4px;
+}
+
+.cardname {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}
+
+.cardusername {
+  font-size: 12px;
+  font-weight: 500;
+  color: #d4d4d8;
+  overflow-wrap: anywhere;
+}
+
+.cardline {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(245, 196, 0, 0.25), rgba(255, 255, 255, 0.06));
+  margin: 18px 0 14px;
+}
+
+.cardstats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat-label {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+}
+
+.stat-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f4f4f5;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+
+.cardbottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 22px;
+}
+
+.serial {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+}
+
+.seal {
+  width: 42px;
+  height: 42px;
+  border: 1.5px solid rgba(245, 196, 0, 0.55);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(245, 196, 0, 0.08);
+  color: var(--gold);
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: -0.03em;
+  box-shadow: 0 0 16px rgba(245, 196, 0, 0.15);
+}
+
+.disclaimer {
+  margin-top: 15px;
+  color: var(--dim);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 840px) {
+  body {
+    padding: 20px 14px;
+  }
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .preview-panel {
+    order: -1;
+    padding: 22px;
+  }
+  .form-panel {
+    padding: 26px;
+  }
+  .idcard {
+    max-width: 500px;
+    width: 100%;
+    margin: auto;
+  }
+  .preview-label {
+    max-width: 500px;
+    width: 100%;
+    margin: 0 auto 14px;
+  }
+}
+
+@media (max-width: 440px) {
+  .split {
+    grid-template-columns: 1fr 94px;
+    gap: 10px;
+  }
+  .idrow {
+    grid-template-columns: minmax(0, 1fr) 94px;
+  }
+  .form-panel {
+    padding: 20px;
+  }
+  .cardbody {
+    grid-template-columns: 102px minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 26px;
+  }
+  .portrait-wrap {
+    width: 102px;
+    height: 136px;
+  }
+  .cardname {
+    font-size: 16px;
+  }
+  .idcard {
+    padding: 18px;
+    min-height: 360px;
+  }
+  .preview-panel {
+    padding: 16px;
+  }
+  .topmeta {
+    font-size: 8.5px;
+  }
+}
+</style>
 </head>
 <body>
-  <main class="shell">
-    <header class="topline">
-      <div class="brand">
-        <div class="mark">D</div>
-        <div class="brandname">DUCK <span>CITY</span></div>
-      </div>
-      <div class="status"><i class="dot"></i> REGISTRATION SYSTEM</div>
-    </header>
+<main class="shell">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-badge">DC</div>
+      <div class="brand">DUCK <span>CITY</span></div>
+    </div>
+    <div class="topmeta">Roleplay / Identity Registration</div>
+  </header>
 
-    <section class="card">
-      <div class="hero">
-        <div class="eyebrow">WHITELIST / MEMBER ACCESS</div>
-        <h1>ลงทะเบียน <span>DUCK CITY</span></h1>
-        <p class="sub">กรอกข้อมูลให้ครบถ้วนเพื่อยืนยันบัญชี Roblox</p>
-      </div>
+  <div class="layout">
+    <section class="panel form-panel">
+      <div class="eyebrow">CITIZEN REGISTRATION</div>
+      <h1>ลงทะเบียน Whitelist</h1>
+      <p class="sub">กรอกข้อมูลเพื่อยืนยันตัวตนก่อนเข้าใช้งาน DUCK CITY</p>
 
-      <form id="registerForm" autocomplete="on">
-        <p class="section-title">ข้อมูลผู้สมัคร</p>
-
+      <form id="form">
         <div class="field">
-          <label for="fullName">ชื่อ - นามสกุล <span class="required">*</span></label>
-          <input id="fullName" name="fullName" type="text" maxlength="80" placeholder="กรอกชื่อและนามสกุล" required>
+          <label for="fullName">ชื่อ - นามสกุล</label>
+          <input id="fullName" maxlength="80" required autocomplete="name" placeholder="กรอกชื่อและนามสกุล">
         </div>
 
-        <div class="field">
-          <label for="age">อายุ <span class="required">*</span></label>
-          <input id="age" name="age" type="number" min="13" max="99" placeholder="ระบุอายุ" required>
-        </div>
-
-        <div class="field">
-          <label for="robloxUserId">ชื่อผู้เล่น Roblox (Username) <span class="required">*</span></label>
-          <div class="input-wrap">
-            <input id="robloxUserId" name="robloxUsername" type="text" maxlength="20" autocomplete="off" placeholder="กรอกชื่อผู้เล่น Roblox เช่น Builderman" required>
+        <div class="split">
+          <div class="field">
+            <label for="robloxUserId">ROBLOX USER ID</label>
+            <div class="idrow">
+              <input id="robloxUserId" inputmode="numeric" autocomplete="off" required placeholder="กรอกตัวเลข User ID">
+              <button type="button" class="lookup" id="lookup">ตรวจสอบ</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="age">อายุ</label>
+            <input id="age" type="number" min="13" max="99" required placeholder="อายุ">
           </div>
         </div>
 
-        <div class="profile" id="profileBox">
-          <img class="avatar" id="avatar" alt="Roblox Avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='96' height='96' rx='16' fill='%23202020'/%3E%3Cpath d='M48 20a16 16 0 1 0 0 32 16 16 0 0 0 0-32M20 82c2-16 13-24 28-24s26 8 28 24' fill='%23666'/%3E%3C/svg%3E">
-          <div style="flex:1;min-width:0">
-            <div class="profile-name" id="profileName">Roblox Profile</div>
-            <div class="profile-id" id="profileId">รอการตรวจสอบบัญชี</div>
-          </div>
-          <button class="btn-secondary" type="button" id="verifyBtn">ตรวจสอบบัญชี</button>
-        </div>
-
-        <button class="submit" id="submitBtn" type="submit">ส่งข้อมูลลงทะเบียน <span>→</span></button>
-        <div class="message" id="message" role="status" aria-live="polite"></div>
+        <button class="submit" id="submit" type="submit">ยืนยันการลงทะเบียน</button>
+        <div class="status" id="status" role="status" aria-live="polite">กรอก Roblox User ID แล้วกดตรวจสอบเพื่อดึงข้อมูลบัญชี</div>
+        <p class="smallnote">หนึ่งบัญชี Roblox สามารถลงทะเบียนได้หนึ่งรายการ</p>
       </form>
-
-      <footer class="foot">
-        <span><strong>DUCK CITY</strong> ROLEPLAY</span>
-        <span>WHITELIST SYSTEM</span>
-      </footer>
     </section>
-  </main>
 
-  <script>
-    const form = document.getElementById("registerForm");
-    const userIdInput = document.getElementById("robloxUserId");
-    const verifyBtn = document.getElementById("verifyBtn");
-    const submitBtn = document.getElementById("submitBtn");
-    const message = document.getElementById("message");
-    const avatar = document.getElementById("avatar");
-    const profileName = document.getElementById("profileName");
-    const profileId = document.getElementById("profileId");
-
-    let verifiedUserId = null;
-    let verifiedUsername = null;
-
-    function showMessage(text, type) {
-      message.textContent = text;
-      message.className = "message show " + type;
-    }
-
-    function resetProfile() {
-      verifiedUserId = null;
-      verifiedUsername = null;
-      profileName.textContent = "Roblox Profile";
-      profileId.textContent = "รอการตรวจสอบบัญชี";
-      avatar.removeAttribute("src");
-    }
-
-    async function verifyRoblox() {
-      const username = userIdInput.value.trim();
-      if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
-        showMessage("กรุณากรอกชื่อผู้เล่น Roblox ให้ถูกต้อง (3–20 ตัวอักษร ใช้ A-Z, 0-9 และ _)", "error");
-        return false;
-      }
-
-      verifyBtn.disabled = true;
-      verifyBtn.textContent = "กำลังตรวจสอบ...";
-      try {
-        // ค้นหา User ID จาก Username ผ่าน Roblox Users API
-        const lookupResponse = await fetch("https://users.roblox.com/v1/usernames/users", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({usernames: [username], excludeBannedUsers: false})
-        });
-        if (!lookupResponse.ok) throw new Error("ค้นหาชื่อผู้เล่นไม่สำเร็จ กรุณาลองใหม่");
-        const lookupData = await lookupResponse.json();
-        const foundUser = lookupData.data && lookupData.data[0];
-        if (!foundUser) throw new Error("ไม่พบชื่อผู้เล่น Roblox นี้ กรุณาตรวจสอบการสะกด");
-
-        const response = await fetch("/api/roblox/avatar/" + encodeURIComponent(foundUser.id));
-        const data = await response.json();
-        if (!response.ok || !data.ok) throw new Error(data.message || "ตรวจสอบบัญชีไม่สำเร็จ");
-
-        verifiedUserId = String(data.userId || foundUser.id);
-        verifiedUsername = username.toLowerCase();
-        profileName.textContent = data.displayName || data.username || foundUser.name;
-        profileId.textContent = "@" + (data.username || foundUser.name);
-        if (data.avatar) avatar.src = data.avatar;
-        showMessage("ค้นหาและตรวจสอบบัญชี Roblox สำเร็จ", "success");
-        return true;
-      } catch (error) {
-        resetProfile();
-        showMessage(error.message || "เชื่อมต่อระบบไม่สำเร็จ กรุณาลองใหม่", "error");
-        return false;
-      } finally {
-        verifyBtn.disabled = false;
-        verifyBtn.textContent = "ตรวจสอบบัญชี";
-      }
-    }
-
-    verifyBtn.addEventListener("click", verifyRoblox);
-    userIdInput.addEventListener("input", () => {
-      if (verifiedUserId !== userIdInput.value.trim()) resetProfile();
-    });
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const fullName = document.getElementById("fullName").value.trim();
-      const age = Number(document.getElementById("age").value);
-      const robloxUserId = userIdInput.value.trim();
-
-      if (fullName.length < 2 || fullName.length > 80) {
-        showMessage("กรุณากรอกชื่อ - นามสกุลให้ถูกต้อง", "error");
-        return;
-      }
-      if (!Number.isInteger(age) || age < 13 || age > 99) {
-        showMessage("อายุต้องอยู่ระหว่าง 13–99 ปี", "error");
-        return;
-      }
-      if (!verifiedUserId || verifiedUsername !== robloxUserId.toLowerCase()) {
-        const verified = await verifyRoblox();
-        if (!verified) return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "กำลังส่งข้อมูล...";
-      try {
-        const response = await fetch("/api/register", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({fullName, age, robloxUserId})
-        });
-        const data = await response.json();
-        if (!response.ok || !data.ok) throw new Error(data.message || "ลงทะเบียนไม่สำเร็จ");
-        showMessage("ลงทะเบียนสำเร็จ! บัญชี Roblox ของคุณถูกบันทึกแล้ว", "success");
-        submitBtn.textContent = "ลงทะเบียนสำเร็จ ✓";
-      } catch (error) {
-        showMessage(error.message || "บันทึกข้อมูลไม่สำเร็จ กรุณาลองใหม่", "error");
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = 'ส่งข้อมูลลงทะเบียน <span>→</span>';
-      }
-    });
-  </script>
-</body>
-</html>
+    <aside class="panel preview-panel">
+      <div class="preview-label">
