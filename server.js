@@ -41,8 +41,23 @@ const supabase = createClient(supabaseUrl, supabaseKey, {
 app.disable("x-powered-by");
 app.use(express.json({ limit: "32kb" }));
 
-// ใช้ index.html จากโฟลเดอร์หลัก ไม่ต้องมี public
+// ใช้ index.html จากโฟลเดอร์หลัก
 app.use(express.static(__dirname));
+
+//==================================================
+// ERROR LOGGER
+//==================================================
+
+function logError(label, error) {
+  console.error(`[${label}]`, {
+    message: error?.message || String(error),
+    code: error?.code || null,
+    details: error?.details || null,
+    hint: error?.hint || null,
+    status: error?.status || null,
+    stack: error?.stack || null
+  });
+}
 
 //==================================================
 // VALIDATION
@@ -88,7 +103,10 @@ async function getRobloxUser(userId) {
     encodeURIComponent(userId)
   );
 
-  if (!response.ok) return null;
+  if (!response.ok) {
+    console.error("Roblox user API failed:", response.status);
+    return null;
+  }
 
   const user = await response.json();
 
@@ -103,7 +121,10 @@ async function getRobloxAvatar(userId) {
 
   const response = await fetch(url);
 
-  if (!response.ok) return "";
+  if (!response.ok) {
+    console.error("Roblox avatar API failed:", response.status);
+    return "";
+  }
 
   const data = await response.json();
 
@@ -155,7 +176,7 @@ app.get("/api/roblox/avatar/:userId", async (req, res) => {
     });
 
   } catch (error) {
-    console.error("avatar lookup:", error);
+    logError("AVATAR LOOKUP", error);
 
     res.status(502).json({
       ok: false,
@@ -174,6 +195,7 @@ app.post("/api/register", async (req, res) => {
     const age = Number(req.body?.age);
     const userId = Number(req.body?.robloxUserId);
 
+    // ตรวจสอบชื่อ
     if (fullName.length < 2 || fullName.length > 80) {
       return res.status(400).json({
         ok: false,
@@ -181,6 +203,7 @@ app.post("/api/register", async (req, res) => {
       });
     }
 
+    // ตรวจสอบอายุ
     if (!Number.isInteger(age) || age < 13 || age > 99) {
       return res.status(400).json({
         ok: false,
@@ -188,6 +211,7 @@ app.post("/api/register", async (req, res) => {
       });
     }
 
+    // ตรวจสอบ Roblox ID
     if (!validRobloxId(userId)) {
       return res.status(400).json({
         ok: false,
@@ -195,6 +219,7 @@ app.post("/api/register", async (req, res) => {
       });
     }
 
+    // ตรวจสอบบัญชี Roblox
     const user = await getRobloxUser(userId);
 
     if (!user) {
@@ -206,13 +231,17 @@ app.post("/api/register", async (req, res) => {
 
     const avatar = await getRobloxAvatar(userId);
 
+    // ตรวจสอบข้อมูลซ้ำ
     const { data: existing, error: findError } = await supabase
       .from("registrations")
       .select("id")
       .eq("roblox_user_id", userId)
       .maybeSingle();
 
-    if (findError) throw findError;
+    if (findError) {
+      logError("SUPABASE FIND REGISTRATION", findError);
+      throw findError;
+    }
 
     if (existing) {
       return res.status(409).json({
@@ -221,7 +250,8 @@ app.post("/api/register", async (req, res) => {
       });
     }
 
-    const { error: insertError } = await supabase
+    // บันทึกข้อมูล
+    const { data: inserted, error: insertError } = await supabase
       .from("registrations")
       .insert({
         full_name: fullName,
@@ -231,9 +261,13 @@ app.post("/api/register", async (req, res) => {
         roblox_display_name: user.displayName,
         avatar_url: avatar,
         status: "approved"
-      });
+      })
+      .select("id")
+      .single();
 
     if (insertError) {
+      logError("SUPABASE INSERT REGISTRATION", insertError);
+
       if (insertError.code === "23505") {
         return res.status(409).json({
           ok: false,
@@ -244,7 +278,13 @@ app.post("/api/register", async (req, res) => {
       throw insertError;
     }
 
-    res.status(201).json({
+    console.log("Registration successful:", {
+      registrationId: inserted?.id,
+      robloxUserId: userId,
+      username: user.name
+    });
+
+    return res.status(201).json({
       ok: true,
       message: "ลงทะเบียนสำเร็จ",
       registration: {
@@ -257,7 +297,7 @@ app.post("/api/register", async (req, res) => {
     });
 
   } catch (error) {
-    console.error("registration:", error);
+    logError("REGISTRATION ERROR", error);
 
     res.status(500).json({
       ok: false,
@@ -290,7 +330,10 @@ app.post("/api/whitelist/check", requireApiKey, async (req, res) => {
       .eq("status", "approved")
       .maybeSingle();
 
-    if (error) throw error;
+    if (error) {
+      logError("SUPABASE WHITELIST CHECK", error);
+      throw error;
+    }
 
     res.json({
       ok: true,
@@ -298,7 +341,7 @@ app.post("/api/whitelist/check", requireApiKey, async (req, res) => {
     });
 
   } catch (error) {
-    console.error("whitelist check:", error);
+    logError("WHITELIST CHECK ERROR", error);
 
     res.status(500).json({
       ok: false,
@@ -310,11 +353,18 @@ app.post("/api/whitelist/check", requireApiKey, async (req, res) => {
 
 //==================================================
 // WEBSITE
-// อ่าน index.html จากโฟลเดอร์หลัก
 //==================================================
 
 app.get("*", (_req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+  res.sendFile(path.join(__dirname, "index.html"), (error) => {
+    if (error) {
+      logError("WEBSITE FILE ERROR", error);
+
+      if (!res.headersSent) {
+        res.status(404).send("index.html not found");
+      }
+    }
+  });
 });
 
 //==================================================
@@ -323,4 +373,6 @@ app.get("*", (_req, res) => {
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Duck CITY Whitelist listening on ${PORT}`);
+  console.log("Website directory:", __dirname);
+  console.log("Registration API ready");
 });
