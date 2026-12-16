@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="th">
 <head>
@@ -5,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08080a">
 <title>DUCK CITY | Whitelist</title>
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
 
@@ -12,13 +14,11 @@
   color-scheme: dark;
   --bg: #08080a;
   --panel: #111114;
-  --panel2: #0b0b0d;
   --line: #27272d;
   --muted: #9898a3;
   --text: #f7f7f8;
   --gold: #f5c400;
   --gold-bright: #ffd633;
-  --gold-dim: #b89200;
   --green: #4ade80;
   --red: #ff6b6b;
 }
@@ -33,8 +33,8 @@ body {
   color: var(--text);
   font: 14px/1.55 Inter, "IBM Plex Sans Thai", sans-serif;
   background:
-    radial-gradient(ellipse at 50% -20%, rgba(245, 196, 0, 0.16) 0, transparent 45%),
-    radial-gradient(ellipse at 100% 100%, rgba(245, 196, 0, 0.07) 0, transparent 42%),
+    radial-gradient(ellipse at 50% -20%, rgba(245,196,0,.16), transparent 45%),
+    radial-gradient(ellipse at 100% 100%, rgba(245,196,0,.07), transparent 42%),
     var(--bg);
   padding: 34px 22px;
   display: grid;
@@ -78,7 +78,7 @@ body {
 
 .panel {
   border: 1px solid #26262c;
-  background: linear-gradient(145deg, rgba(22, 22, 26, .97), rgba(11, 11, 13, .98));
+  background: linear-gradient(145deg, rgba(22,22,26,.97), rgba(11,11,13,.98));
   border-radius: 20px;
   box-shadow: 0 28px 90px #000b;
   overflow: hidden;
@@ -112,6 +112,7 @@ h1 {
 
 .field {
   margin-bottom: 19px;
+  min-width: 0;
 }
 
 label {
@@ -133,6 +134,7 @@ input {
   font: 500 14px Inter, "IBM Plex Sans Thai", sans-serif;
   outline: none;
   transition: .2s;
+  min-width: 0;
 }
 
 input::placeholder {
@@ -141,18 +143,18 @@ input::placeholder {
 
 input:focus {
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(245, 196, 0, .14);
+  box-shadow: 0 0 0 3px rgba(245,196,0,.14);
 }
 
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 126px;
+  grid-template-columns: minmax(0,1fr) 126px;
   gap: 14px;
 }
 
 .idrow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 112px;
+  grid-template-columns: minmax(0,1fr) 112px;
   gap: 8px;
 }
 
@@ -174,23 +176,22 @@ button:disabled {
 .lookup {
   background: #1c1c21;
   color: var(--gold);
-  border-color: rgba(245, 196, 0, .35);
+  border-color: rgba(245,196,0,.35);
 }
 
 .lookup:hover:not(:disabled) {
-  background: rgba(245, 196, 0, .14);
+  background: rgba(245,196,0,.14);
   border-color: var(--gold);
 }
 
 .submit {
   width: 100%;
   margin-top: 5px;
-  background: linear-gradient(110deg, var(--gold-bright), var(--gold));
+  background: linear-gradient(110deg,var(--gold-bright),var(--gold));
   color: #09090b;
   font-size: 13px;
   font-weight: 800;
-  letter-spacing: .01em;
-  box-shadow: 0 8px 26px rgba(245, 196, 0, .2);
+  box-shadow: 0 8px 26px rgba(245,196,0,.2);
 }
 
 .submit:hover:not(:disabled) {
@@ -219,7 +220,8 @@ button:disabled {
   margin: 11px 0 0;
 }
 
-/* Preview Panel & Card (โครงสร้างเดิม เปลี่ยนโทนดำ-เหลือง) */
+/* IDENTITY PREVIEW */
+
 .preview-panel {
   padding: 28px;
   display: flex;
@@ -248,10 +250,10 @@ button:disabled {
   isolation: isolate;
   overflow: hidden;
   min-height: 390px;
-  border: 1px solid rgba(245, 196, 0, .42);
+  border: 1px solid rgba(245,196,0,.42);
   border-radius: 17px;
   padding: 22px;
-  background: linear-gradient(135deg, #1b1a14 0%, #111114 48%, #09090b 100%);
+  background: linear-gradient(135deg,#1b1a14 0%,#111114 48%,#09090b 100%);
   box-shadow: 0 22px 55px #000a;
 }
 
@@ -261,11 +263,11 @@ button:disabled {
   z-index: -1;
   width: 330px;
   height: 330px;
-  border: 1px solid rgba(245, 196, 0, .09);
+  border: 1px solid rgba(245,196,0,.09);
   border-radius: 50%;
   right: -145px;
   top: -170px;
-  box-shadow: 0 0 0 24px rgba(245, 196, 0, .05), 0 0 0 50px rgba(245, 196, 0, .03);
+  box-shadow: 0 0 0 24px rgba(245,196,0,.05), 0 0 0 50px rgba(245,196,0,.03);
 }
 
 .idcard:after {
@@ -276,7 +278,7 @@ button:disabled {
   right: 0;
   bottom: 0;
   height: 4px;
-  background: linear-gradient(90deg, #997900, var(--gold-bright), #997900);
+  background: linear-gradient(90deg,#997900,var(--gold-bright),#997900);
 }
 
 .cardtop {
@@ -309,7 +311,7 @@ button:disabled {
 
 .cardbody {
   display: grid;
-  grid-template-columns: 128px minmax(0, 1fr);
+  grid-template-columns: 128px minmax(0,1fr);
   gap: 19px;
   align-items: center;
   margin-top: 38px;
@@ -318,9 +320,9 @@ button:disabled {
 .portrait-wrap {
   width: 128px;
   height: 158px;
-  border: 1px solid rgba(245, 196, 0, .45);
+  border: 1px solid rgba(245,196,0,.45);
   border-radius: 9px;
-  background: linear-gradient(145deg, #222018, #0e0e11);
+  background: linear-gradient(145deg,#222018,#0e0e11);
   overflow: hidden;
   position: relative;
   display: flex;
@@ -348,7 +350,7 @@ button:disabled {
   display: block;
   font-size: 30px;
   font-weight: 400;
-  color: rgba(245, 196, 0, .48);
+  color: rgba(245,196,0,.48);
   margin-bottom: 6px;
 }
 
@@ -379,7 +381,7 @@ button:disabled {
 
 .cardline {
   height: 1px;
-  background: rgba(245, 196, 0, .18);
+  background: rgba(245,196,0,.18);
   margin: 16px 0 12px;
 }
 
@@ -419,7 +421,7 @@ button:disabled {
 .seal {
   width: 43px;
   height: 43px;
-  border: 1px solid rgba(245, 196, 0, .5);
+  border: 1px solid rgba(245,196,0,.5);
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -435,7 +437,7 @@ button:disabled {
   text-align: center;
 }
 
-@media (max-width: 820px) {
+@media(max-width:820px) {
   body {
     padding: 18px 13px;
   }
@@ -461,19 +463,19 @@ button:disabled {
   }
 }
 
-@media (max-width: 440px) {
+@media(max-width:440px) {
   .split {
-    grid-template-columns: 1fr 92px;
+    grid-template-columns: minmax(0,1fr) 92px;
     gap: 9px;
   }
   .idrow {
-    grid-template-columns: minmax(0, 1fr) 94px;
+    grid-template-columns: minmax(0,1fr) 94px;
   }
   .form-panel {
     padding: 20px;
   }
   .cardbody {
-    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-columns: 104px minmax(0,1fr);
     gap: 13px;
     margin-top: 27px;
   }
@@ -497,88 +499,178 @@ button:disabled {
 }
 </style>
 </head>
+
 <body>
+
 <main class="shell">
+
   <header class="topbar">
     <div class="brand">DUCK <span>CITY</span></div>
     <div class="topmeta">Roleplay / Identity Registration</div>
   </header>
+
   <div class="layout">
+
     <section class="panel form-panel">
+
       <div class="eyebrow">CITIZEN REGISTRATION</div>
       <h1>ลงทะเบียน Whitelist</h1>
       <p class="sub">กรอกข้อมูลเพื่อยืนยันตัวตนก่อนเข้าใช้งาน DUCK CITY</p>
+
       <form id="form">
+
         <div class="field">
           <label for="fullName">ชื่อ - นามสกุล</label>
-          <input id="fullName" maxlength="80" required autocomplete="name" placeholder="กรอกชื่อและนามสกุล">
+          <input
+            id="fullName"
+            maxlength="100"
+            required
+            autocomplete="name"
+            placeholder="กรอกชื่อและนามสกุล"
+          >
         </div>
+
         <div class="split">
+
           <div class="field">
             <label for="robloxUsername">ROBLOX USERNAME</label>
+
             <div class="idrow">
-              <input id="robloxUsername" autocomplete="off" required placeholder="กรอก @Username หรือชื่อในเกม">
-              <button type="button" class="lookup" id="lookup">ตรวจสอบ</button>
+              <input
+                id="robloxUsername"
+                maxlength="20"
+                autocomplete="off"
+                required
+                placeholder="กรอก @Username"
+              >
+
+              <button type="button" class="lookup" id="lookup">
+                ตรวจสอบ
+              </button>
             </div>
           </div>
+
           <div class="field">
             <label for="age">อายุ</label>
-            <input id="age" type="number" min="13" max="99" required placeholder="อายุ">
+            <input
+              id="age"
+              type="number"
+              min="13"
+              max="99"
+              required
+              placeholder="อายุ"
+            >
           </div>
+
         </div>
-        <button class="submit" id="submit" type="submit">ยืนยันการลงทะเบียน</button>
-        <div class="status" id="status" role="status" aria-live="polite">กรอก @Username Roblox แล้วกดตรวจสอบเพื่อดึงข้อมูลบัญชี</div>
-        <p class="smallnote">หนึ่งบัญชี Roblox สามารถลงทะเบียนได้หนึ่งรายการ</p>
+
+        <button class="submit" id="submit" type="submit">
+          ยืนยันการลงทะเบียน
+        </button>
+
+        <div class="status" id="status" role="status" aria-live="polite">
+          กรอก @Username Roblox แล้วกดตรวจสอบเพื่อดึงข้อมูลบัญชี
+        </div>
+
+        <p class="smallnote">
+          หนึ่งบัญชี Roblox สามารถลงทะเบียนได้หนึ่งรายการ
+        </p>
+
       </form>
     </section>
 
     <aside class="panel preview-panel">
-      <div class="preview-label"><span>IDENTITY PREVIEW</span><span>DUCK CITY / ID-01</span></div>
+
+      <div class="preview-label">
+        <span>IDENTITY PREVIEW</span>
+        <span>DUCK CITY / ID-01</span>
+      </div>
+
       <div class="idcard">
+
         <div class="cardtop">
-          <div class="cardbrand">DUCK CITY<small>CITIZEN IDENTITY</small></div>
-          <div class="cardtype">OFFICIAL<br>IDENTITY CARD</div>
+          <div class="cardbrand">
+            DUCK CITY
+            <small>CITIZEN IDENTITY</small>
+          </div>
+
+          <div class="cardtype">
+            OFFICIAL<br>IDENTITY CARD
+          </div>
         </div>
+
         <div class="cardbody">
+
           <div class="portrait-wrap">
             <img id="avatar" alt="Roblox character portrait">
-            <div class="portrait-placeholder" id="avatarPlaceholder"><strong>DC</strong>ROBLOX PORTRAIT</div>
+
+            <div class="portrait-placeholder" id="avatarPlaceholder">
+              <strong>DC</strong>
+              ROBLOX PORTRAIT
+            </div>
           </div>
+
           <div class="cardinfo">
+
             <div class="info-label">FULL NAME</div>
             <div class="cardname" id="previewName">ชื่อ - นามสกุล</div>
+
             <div class="info-label">ROBLOX ACCOUNT</div>
             <div class="cardusername" id="previewUser">@ยังไม่ตรวจสอบ</div>
+
           </div>
+
         </div>
+
         <div class="cardline"></div>
+
         <div class="cardstats">
+
           <div>
             <div class="stat-label">AGE</div>
             <div class="stat-value" id="previewAge">--</div>
           </div>
+
           <div>
             <div class="stat-label">ROBLOX USER ID</div>
             <div class="stat-value" id="previewId">--</div>
           </div>
+
         </div>
+
         <div class="cardbottom">
           <div class="serial" id="serial">DC • IDENTITY • PENDING</div>
           <div class="seal">DC</div>
         </div>
+
       </div>
-      <div class="disclaimer">ภาพตัวอย่างบัตรประจำตัว • ข้อมูลจะอัปเดตหลังตรวจสอบบัญชี Roblox</div>
+
+      <div class="disclaimer">
+        ภาพตัวอย่างบัตรประจำตัว • ข้อมูลจะอัปเดตหลังตรวจสอบบัญชี Roblox
+      </div>
+
     </aside>
+
   </div>
 </main>
 
 <script>
+//==================================================
+// DUCK CITY WHITELIST CLIENT
+//==================================================
+
 const $ = id => document.getElementById(id);
+
 let verifiedUser = null;
 let lookupRequest = 0;
+let registering = false;
+
+//==================================================
+// HELPERS
+//==================================================
 
 function normalizeUsername(raw) {
-  return raw.trim().replace(/^@+/, "");
+  return String(raw || "").trim().replace(/^@+/, "");
 }
 
 function setStatus(message, type = "") {
@@ -587,87 +679,181 @@ function setStatus(message, type = "") {
 }
 
 function setAvatar(url) {
-  const img = $("avatar"), placeholder = $("avatarPlaceholder");
+  const img = $("avatar");
+  const placeholder = $("avatarPlaceholder");
+
+  img.onload = () => {
+    img.style.display = "block";
+    placeholder.style.display = "none";
+  };
+
+  img.onerror = () => {
+    img.style.display = "none";
+    placeholder.style.display = "block";
+  };
+
   if (!url) {
     img.removeAttribute("src");
     img.style.display = "none";
     placeholder.style.display = "block";
     return;
   }
-  img.onload = () => {
-    img.style.display = "block";
-    placeholder.style.display = "none";
-  };
-  img.onerror = () => {
-    img.style.display = "none";
-    placeholder.style.display = "block";
-    setStatus("ตรวจสอบบัญชีได้ แต่โหลดรูป Avatar ไม่สำเร็จ", "bad");
-  };
+
   img.src = url;
 }
 
-$("fullName").addEventListener("input", () => $("previewName").textContent = $("fullName").value.trim() || "ชื่อ - นามสกุล");
-$("age").addEventListener("input", () => $("previewAge").textContent = $("age").value || "--");
-$("robloxUsername").addEventListener("input", () => {
-  verifiedUser = null;
-  const cleanName = normalizeUsername($("robloxUsername").value);
-  $("previewUser").textContent = cleanName ? "@" + cleanName : "@ยังไม่ตรวจสอบ";
-  $("previewId").textContent = "--";
-  $("serial").textContent = "DC • IDENTITY • PENDING";
-  setAvatar(null);
-});
-
 async function readResponse(response) {
   const raw = await response.text();
+
   let data;
+
   try {
     data = raw ? JSON.parse(raw) : {};
   } catch {
-    throw new Error("เซิร์ฟเวอร์ตอบกลับไม่ใช่ JSON (HTTP " + response.status + ")");
+    console.error("[API NON-JSON]", {
+      url: response.url,
+      status: response.status,
+      body: raw.slice(0, 1000)
+    });
+
+    throw new Error(
+      "เซิร์ฟเวอร์ตอบกลับไม่ใช่ JSON (HTTP " + response.status + ")"
+    );
   }
+
   if (!response.ok || data.ok === false) {
-    throw new Error(data.message || ("เซิร์ฟเวอร์ผิดพลาด HTTP " + response.status));
+    throw new Error(
+      data.message || "เซิร์ฟเวอร์ผิดพลาด HTTP " + response.status
+    );
   }
+
   return data;
 }
 
+function clearVerifiedUser() {
+  verifiedUser = null;
+  $("previewId").textContent = "--";
+  $("serial").textContent = "DC • IDENTITY • PENDING";
+  setAvatar(null);
+}
+
+//==================================================
+// LIVE PREVIEW
+//==================================================
+
+$("fullName").addEventListener("input", () => {
+  $("previewName").textContent =
+    $("fullName").value.trim() || "ชื่อ - นามสกุล";
+});
+
+$("age").addEventListener("input", () => {
+  $("previewAge").textContent = $("age").value || "--";
+});
+
+$("robloxUsername").addEventListener("input", () => {
+  lookupRequest++;
+  clearVerifiedUser();
+
+  const cleanName = normalizeUsername(
+    $("robloxUsername").value
+  );
+
+  $("previewUser").textContent =
+    cleanName ? "@" + cleanName : "@ยังไม่ตรวจสอบ";
+
+  setStatus("กรุณากดตรวจสอบ Username อีกครั้ง", "");
+});
+
+//==================================================
+// ROBLOX USERNAME LOOKUP
+// API: POST /api/roblox/lookup
+//==================================================
+
 async function lookup() {
-  const inputName = normalizeUsername($("robloxUsername").value);
+  const inputName = normalizeUsername(
+    $("robloxUsername").value
+  );
+
   const btn = $("lookup");
+
   if (!/^[a-zA-Z0-9_]{3,20}$/.test(inputName)) {
-    setStatus("กรุณากรอก Username Roblox ให้ถูกต้อง (3–20 ตัวอักษร A-Z, 0-9, _)", "bad");
-    return;
+    clearVerifiedUser();
+
+    setStatus(
+      "กรุณากรอก Username Roblox ให้ถูกต้อง (3–20 ตัวอักษร)",
+      "bad"
+    );
+
+    return false;
   }
+
   const requestId = ++lookupRequest;
+
   btn.disabled = true;
   btn.textContent = "กำลังตรวจ";
+
   setStatus("กำลังตรวจสอบบัญชี Roblox...", "");
+
   try {
-    // เรียก API ค้นหาด้วย username (หากฝั่ง server.js ใช้ path อื่นสามารถปรับตรงนี้ได้)
-    const response = await fetch("/api/roblox/user/" + encodeURIComponent(inputName), {
-      method: "GET",
-      headers: { "Accept": "application/json" },
-      cache: "no-store"
+    const response = await fetch("/api/roblox/lookup", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      cache: "no-store",
+      body: JSON.stringify({
+        username: inputName
+      })
     });
+
     const data = await readResponse(response);
-    if (requestId !== lookupRequest) return;
-    const userId = String(data.userId ?? data.id ?? "");
-    const username = data.username ?? data.name ?? inputName;
-    const avatar = data.avatar ?? data.avatarUrl ?? data.image;
-    if (!userId || !avatar) throw new Error("ข้อมูลจากเซิร์ฟเวอร์ไม่ครบ ต้องตรวจ server.js");
-    verifiedUser = { ...data, userId, username, avatar };
-    $("previewUser").textContent = "@" + username;
-    $("previewId").textContent = userId;
-    $("serial").textContent = "DC • CITIZEN • " + userId;
-    setAvatar(avatar);
-    setStatus("ตรวจสอบสำเร็จ • @" + username + " (ID: " + userId + ")", "good");
+
+    if (requestId !== lookupRequest) return false;
+
+    const user = data.user;
+
+    if (!user || !user.userId || !user.username) {
+      throw new Error("ข้อมูลบัญชี Roblox ไม่ครบถ้วน");
+    }
+
+    verifiedUser = {
+      userId: String(user.userId),
+      username: user.username,
+      displayName: user.displayName || user.username,
+      avatar: user.avatar || null
+    };
+
+    $("previewUser").textContent =
+      "@" + verifiedUser.username;
+
+    $("previewId").textContent =
+      verifiedUser.userId;
+
+    $("serial").textContent =
+      "DC • CITIZEN • " + verifiedUser.userId;
+
+    setAvatar(verifiedUser.avatar);
+
+    setStatus(
+      "ตรวจสอบสำเร็จ • @" + verifiedUser.username,
+      "good"
+    );
+
+    return true;
+
   } catch (error) {
-    if (requestId !== lookupRequest) return;
-    verifiedUser = null;
-    const message = error instanceof TypeError
-      ? "ติดต่อเซิร์ฟเวอร์ไม่ได้ (Failed to fetch) — ตรวจว่า Render ขึ้น Live และเปิดเว็บจาก URL .onrender.com"
-      : error.message;
-    setStatus(message, "bad");
+    if (requestId !== lookupRequest) return false;
+
+    clearVerifiedUser();
+
+    setStatus(
+      error.message || "ตรวจสอบบัญชีไม่สำเร็จ",
+      "bad"
+    );
+
+    return false;
+
   } finally {
     if (requestId === lookupRequest) {
       btn.disabled = false;
@@ -677,49 +863,147 @@ async function lookup() {
 }
 
 $("lookup").addEventListener("click", lookup);
-$("robloxUsername").addEventListener("keydown", e => {
-  if (e.key === "Enter") {
-    e.preventDefault();
+
+$("robloxUsername").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
     lookup();
   }
 });
 
-$("form").addEventListener("submit", async e => {
-  e.preventDefault();
-  const currentInput = normalizeUsername($("robloxUsername").value).toLowerCase();
-  if (!verifiedUser || verifiedUser.username.toLowerCase() !== currentInput) await lookup();
-  if (!verifiedUser) return;
-  const fullName = $("fullName").value.trim(), age = Number($("age").value);
-  if (!fullName || !Number.isInteger(age) || age < 13 || age > 99) {
-    setStatus("กรุณาตรวจสอบชื่อและอายุ (13–99 ปี)", "bad");
+//==================================================
+// REGISTER
+// API: POST /api/register
+//==================================================
+
+$("form").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (registering) return;
+
+  const fullName = $("fullName").value.trim();
+  const age = Number($("age").value);
+
+  const currentUsername = normalizeUsername(
+    $("robloxUsername").value
+  );
+
+  if (fullName.length < 2 || fullName.length > 100) {
+    setStatus("กรุณากรอกชื่อ-นามสกุลให้ถูกต้อง", "bad");
     return;
   }
+
+  if (!Number.isInteger(age) || age < 13 || age > 99) {
+    setStatus("กรุณากรอกอายุระหว่าง 13–99 ปี", "bad");
+    return;
+  }
+
+  if (!/^[a-zA-Z0-9_]{3,20}$/.test(currentUsername)) {
+    setStatus("กรุณากรอก Roblox Username ให้ถูกต้อง", "bad");
+    return;
+  }
+
+  // ตรวจสอบว่ามีบัญชีที่ยืนยันแล้วหรือยัง
+  if (
+    !verifiedUser ||
+    verifiedUser.username.toLowerCase() !== currentUsername.toLowerCase()
+  ) {
+    const verified = await lookup();
+
+    if (!verified || !verifiedUser) {
+      return;
+    }
+  }
+
+  registering = true;
+
   const btn = $("submit");
+
   btn.disabled = true;
-  btn.textContent = "กำลังบันทึก...";
+  btn.textContent = "กำลังบันทึกข้อมูล...";
+
+  setStatus("กำลังส่งข้อมูลลงทะเบียน...", "");
+
   try {
     const response = await fetch("/api/register", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      cache: "no-store",
       body: JSON.stringify({
         fullName,
-        age: String(age),
-        robloxUsername: verifiedUser.username,
-        robloxUserId: verifiedUser.userId
+        age,
+        robloxUsername: verifiedUser.username
       })
     });
+
     const data = await readResponse(response);
-    setStatus(data.message || "ลงทะเบียนสำเร็จ", "good");
+
+    if (!data.registration) {
+      throw new Error("เซิร์ฟเวอร์ไม่ได้ส่งข้อมูลการลงทะเบียนกลับมา");
+    }
+
+    setStatus(
+      "ลงทะเบียนสำเร็จ • @" + data.registration.username,
+      "good"
+    );
+
     btn.textContent = "ลงทะเบียนสำเร็จ";
+
+    $("serial").textContent =
+      "DC • REGISTERED • " + data.registration.userId;
+
+    $("previewId").textContent =
+      data.registration.userId;
+
+    $("form").querySelectorAll("input,button").forEach(element => {
+      element.disabled = true;
+    });
+
   } catch (error) {
-    const message = error instanceof TypeError
-      ? "ส่งข้อมูลไม่ได้ — ติดต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาตรวจ Render"
-      : error.message;
-    setStatus(message, "bad");
+    setStatus(
+      error.message || "ลงทะเบียนไม่สำเร็จ กรุณาลองใหม่",
+      "bad"
+    );
+
     btn.disabled = false;
     btn.textContent = "ยืนยันการลงทะเบียน";
+
+  } finally {
+    registering = false;
   }
 });
+
+//==================================================
+// SERVER CONNECTION CHECK
+//==================================================
+
+async function checkServer() {
+  try {
+    const response = await fetch("/api/health", {
+      method: "GET",
+      headers: {
+        "Accept": "application/json"
+      },
+      cache: "no-store"
+    });
+
+    const data = await readResponse(response);
+
+    if (data.ok) {
+      console.log("[DUCK CITY] Server connected");
+    }
+
+  } catch (error) {
+    console.error("[DUCK CITY] Server connection error:", error);
+    setStatus("ไม่สามารถเชื่อมต่อระบบได้ กรุณาลองใหม่ภายหลัง", "bad");
+  }
+}
+
+checkServer();
+
 </script>
 </body>
 </html>
