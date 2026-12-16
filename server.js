@@ -40,15 +40,14 @@ const app = express();
 const PORT = process.env.PORT || 10000;
 const ROBLOX_INGEST_KEY = process.env.ROBLOX_INGEST_KEY;
 
+app.disable("x-powered-by");
+
 //==================================================
 // MIDDLEWARE
 //==================================================
 
-app.disable("x-powered-by");
-
 app.use(express.json({ limit: "32kb" }));
 
-// บังคับให้ API ตอบ JSON
 app.use("/api", (req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -87,9 +86,9 @@ function cryptoSafeEqual(a, b) {
 }
 
 function requireApiKey(req, res, next) {
-  const key = req.headers["x-api-key"];
+  const key = String(req.headers["x-api-key"] || "");
 
-  if (!cryptoSafeEqual(String(key || ""), ROBLOX_INGEST_KEY)) {
+  if (!cryptoSafeEqual(key, ROBLOX_INGEST_KEY)) {
     return res.status(401).json({
       ok: false,
       message: "Unauthorized"
@@ -131,6 +130,7 @@ async function getRobloxUser(userId) {
     );
 
     return data && data.id ? data : null;
+
   } catch (error) {
     console.error("[ROBLOX USER]", error.message);
     throw error;
@@ -158,6 +158,7 @@ async function getRobloxUserByUsername(username) {
   return getRobloxUser(found.id);
 }
 
+// Roblox HeadShot thumbnail: รูปศีรษะ/ใบหน้าจากด้านหน้า
 async function getRobloxAvatar(userId) {
   try {
     const data = await robloxFetch(
@@ -167,6 +168,7 @@ async function getRobloxAvatar(userId) {
     );
 
     return data?.data?.[0]?.imageUrl || null;
+
   } catch (error) {
     console.error("[ROBLOX AVATAR]", error.message);
     return null;
@@ -279,6 +281,17 @@ app.post("/api/register", async (req, res) => {
       req.body?.robloxUsername || ""
     ).trim();
 
+    const gender = String(
+      req.body?.gender || "ไม่ระบุ"
+    ).trim();
+
+    const allowedGenders = [
+      "ชาย",
+      "หญิง",
+      "LGBTQ",
+      "ไม่ระบุ"
+    ];
+
     if (fullName.length < 2 || fullName.length > 100) {
       return res.status(400).json({
         ok: false,
@@ -293,6 +306,13 @@ app.post("/api/register", async (req, res) => {
       });
     }
 
+    if (!allowedGenders.includes(gender)) {
+      return res.status(400).json({
+        ok: false,
+        message: "กรุณาเลือกเพศให้ถูกต้อง"
+      });
+    }
+
     if (!validUsername(robloxUsername)) {
       return res.status(400).json({
         ok: false,
@@ -300,7 +320,7 @@ app.post("/api/register", async (req, res) => {
       });
     }
 
-    // ตรวจสอบ Roblox Username จาก Roblox API อีกครั้ง
+    // ตรวจสอบ Username จาก Roblox API อีกครั้ง
     const user = await getRobloxUserByUsername(robloxUsername);
 
     if (!user) {
@@ -335,10 +355,11 @@ app.post("/api/register", async (req, res) => {
       });
     }
 
-    // บันทึกข้อมูล
+    // บันทึกข้อมูลลง Supabase
     const registration = {
       full_name: fullName,
       age,
+      gender,
       roblox_user_id: String(user.id),
       roblox_username: user.name,
       roblox_display_name: user.displayName || user.name,
@@ -369,7 +390,7 @@ app.post("/api/register", async (req, res) => {
     }
 
     console.log(
-      `[REGISTER] ${user.name} (${user.id}) registered`
+      `[REGISTER] ${user.name} (${user.id}) registered | Gender: ${gender}`
     );
 
     return res.status(201).json({
@@ -379,10 +400,11 @@ app.post("/api/register", async (req, res) => {
         id: data.id,
         fullName: data.full_name,
         age: data.age,
+        gender: data.gender,
         userId: String(user.id),
         username: user.name,
         displayName: user.displayName || user.name,
-        avatar
+        avatar: data.avatar_url
       }
     });
 
@@ -395,6 +417,72 @@ app.post("/api/register", async (req, res) => {
     });
   }
 });
+
+//==================================================
+// IDENTITY API - ROBLOX SERVER
+// GET /api/identity/:userId
+//==================================================
+
+app.get(
+  "/api/identity/:userId",
+  requireApiKey,
+  async (req, res) => {
+    try {
+      const userId = String(req.params.userId || "");
+
+      if (!validRobloxId(userId)) {
+        return res.status(400).json({
+          ok: false,
+          message: "Invalid UserId"
+        });
+      }
+
+      const { data, error } = await supabase
+        .from("registrations")
+        .select(
+          "full_name, age, gender, roblox_user_id, roblox_username, status"
+        )
+        .eq("roblox_user_id", userId)
+        .eq("status", "approved")
+        .maybeSingle();
+
+      if (error) {
+        console.error("[IDENTITY API]", error);
+
+        return res.status(500).json({
+          ok: false,
+          message: "Database error"
+        });
+      }
+
+      if (!data) {
+        return res.status(404).json({
+          ok: false,
+          message: "ไม่พบข้อมูลผู้ลงทะเบียน"
+        });
+      }
+
+      return res.status(200).json({
+        ok: true,
+        identity: {
+          userId: String(data.roblox_user_id),
+          username: data.roblox_username,
+          fullName: data.full_name,
+          age: data.age,
+          gender: data.gender || "ไม่ระบุ"
+        }
+      });
+
+    } catch (error) {
+      console.error("[IDENTITY ERROR]", error);
+
+      return res.status(500).json({
+        ok: false,
+        message: "Internal server error"
+      });
+    }
+  }
+);
 
 //==================================================
 // WHITELIST CHECK - ROBLOX GAME
@@ -447,7 +535,7 @@ app.post(
 );
 
 //==================================================
-// API 404 - MUST BE BEFORE FRONTEND
+// API 404 - BEFORE FRONTEND
 //==================================================
 
 app.use("/api", (req, res) => {
@@ -530,6 +618,8 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log(" DUCK CITY WHITELIST");
   console.log(` Server running on port ${PORT}`);
   console.log(" Username registration enabled");
+  console.log(" Gender registration enabled");
+  console.log(" Roblox identity API enabled");
   console.log(" API JSON protection enabled");
   console.log("----------------------------------");
 });
