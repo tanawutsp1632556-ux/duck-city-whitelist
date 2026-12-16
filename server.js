@@ -5,85 +5,73 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { createClient } from "@supabase/supabase-js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const app = express();
-const PORT = process.env.PORT || 3000;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-const API_KEY = process.env.ROBLOX_INGEST_KEY || "";
-const supabaseUrl = process.env.SUPABASE_URL || "";
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const requiredEnv = [
+  "SUPABASE_URL",
+  "SUPABASE_SERVICE_ROLE_KEY",
+  "ROBLOX_INGEST_KEY"
+];
 
-//==================================================
-// ENVIRONMENT CHECK
-//==================================================
-
-if (!supabaseUrl || !supabaseKey) {
-  console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
-  process.exit(1);
-}
-
-if (!API_KEY) {
-  console.error("Missing ROBLOX_INGEST_KEY");
-  process.exit(1);
-}
-
-const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: {
-    persistSession: false,
-    autoRefreshToken: false
+for (const key of requiredEnv) {
+  if (!process.env[key]) {
+    console.error(`[CONFIG] Missing environment variable: ${key}`);
+    process.exit(1);
   }
-});
+}
 
-//==================================================
-// MIDDLEWARE
-//==================================================
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY,
+  {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false
+    }
+  }
+);
+
+const app = express();
+const PORT = process.env.PORT || 10000;
+const ROBLOX_INGEST_KEY = process.env.ROBLOX_INGEST_KEY;
 
 app.disable("x-powered-by");
 app.use(express.json({ limit: "32kb" }));
-
-// ใช้ index.html จากโฟลเดอร์หลัก
 app.use(express.static(__dirname));
 
 //==================================================
-// ERROR LOGGER
+// HELPERS
 //==================================================
 
-function logError(label, error) {
-  console.error(`[${label}]`, {
-    message: error?.message || String(error),
-    code: error?.code || null,
-    details: error?.details || null,
-    hint: error?.hint || null,
-    status: error?.status || null,
-    stack: error?.stack || null
-  });
+function validUsername(username) {
+  return (
+    typeof username === "string" &&
+    /^[A-Za-z0-9_]{3,20}$/.test(username.trim())
+  );
 }
 
-//==================================================
-// VALIDATION
-//==================================================
-
-function validRobloxId(value) {
-  const n = Number(value);
-  return Number.isSafeInteger(n) && n > 0;
+function validRobloxId(id) {
+  return /^[0-9]{1,20}$/.test(String(id || ""));
 }
 
 function cryptoSafeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
   if (a.length !== b.length) return false;
 
-  let diff = 0;
+  let result = 0;
 
   for (let i = 0; i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    result |= a.charCodeAt(i) ^ b.charCodeAt(i);
   }
 
-  return diff === 0;
+  return result === 0;
 }
 
 function requireApiKey(req, res, next) {
-  const supplied = req.get("x-api-key") || "";
+  const key = req.headers["x-api-key"];
 
-  if (!cryptoSafeEqual(supplied, API_KEY)) {
+  if (!cryptoSafeEqual(String(key || ""), ROBLOX_INGEST_KEY)) {
     return res.status(401).json({
       ok: false,
       message: "Unauthorized"
@@ -93,94 +81,170 @@ function requireApiKey(req, res, next) {
   next();
 }
 
+async function robloxFetch(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    },
+    signal: AbortSignal.timeout(12000)
+  });
+
+  if (!response.ok) {
+    const error = new Error(`Roblox API returned ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
+
+  return response.json();
+}
+
 //==================================================
-// ROBLOX API
+// ROBLOX USER
 //==================================================
 
 async function getRobloxUser(userId) {
-  const response = await fetch(
-    "https://users.roblox.com/v1/users/" +
-    encodeURIComponent(userId)
+  if (!validRobloxId(userId)) return null;
+
+  try {
+    const data = await robloxFetch(
+      `https://users.roblox.com/v1/users/${userId}`
+    );
+
+    return data && data.id ? data : null;
+  } catch (error) {
+    console.error("[ROBLOX USER]", error.message);
+    throw error;
+  }
+}
+
+async function getRobloxUserByUsername(username) {
+  if (!validUsername(username)) return null;
+
+  const data = await robloxFetch(
+    "https://users.roblox.com/v1/usernames/users",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        usernames: [username.trim()],
+        excludeBannedUsers: false
+      })
+    }
   );
 
-  if (!response.ok) {
-    console.error("Roblox user API failed:", response.status);
-    return null;
-  }
+  const found = data?.data?.[0];
 
-  const user = await response.json();
+  if (!found?.id) return null;
 
-  return user && user.id ? user : null;
+  return getRobloxUser(found.id);
 }
 
 async function getRobloxAvatar(userId) {
-  const url =
-    "https://thumbnails.roblox.com/v1/users/avatar?userIds=" +
-    encodeURIComponent(userId) +
-    "&size=420x420&format=Png&isCircular=false";
+  try {
+    const data = await robloxFetch(
+      "https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=" +
+      encodeURIComponent(userId) +
+      "&size=420x420&format=Png&isCircular=false"
+    );
 
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    console.error("Roblox avatar API failed:", response.status);
-    return "";
+    return data?.data?.[0]?.imageUrl || null;
+  } catch (error) {
+    console.error("[ROBLOX AVATAR]", error.message);
+    return null;
   }
+}
 
-  const data = await response.json();
-
-  return data?.data?.[0]?.imageUrl || "";
+function userResponse(user, avatar) {
+  return {
+    userId: String(user.id),
+    username: user.name,
+    displayName: user.displayName || user.name,
+    avatar
+  };
 }
 
 //==================================================
-// HEALTH CHECK
+// HEALTH
 //==================================================
 
-app.get("/api/health", (_req, res) => {
+app.get("/api/health", (req, res) => {
   res.json({
     ok: true,
-    service: "duck-city-whitelist",
-    timestamp: new Date().toISOString()
+    service: "DUCK CITY WHITELIST",
+    status: "online"
   });
 });
 
 //==================================================
-// ROBLOX AVATAR
+// LOOKUP ROBLOX USERNAME
 //==================================================
 
-app.get("/api/roblox/avatar/:userId", async (req, res) => {
+app.post("/api/roblox/lookup", async (req, res) => {
   try {
-    if (!validRobloxId(req.params.userId)) {
+    const username = String(req.body?.username || "").trim();
+
+    if (!validUsername(username)) {
       return res.status(400).json({
         ok: false,
-        message: "Roblox User ID ไม่ถูกต้อง"
+        message: "กรุณากรอก Roblox Username ให้ถูกต้อง"
       });
     }
 
-    const user = await getRobloxUser(req.params.userId);
+    const user = await getRobloxUserByUsername(username);
 
     if (!user) {
       return res.status(404).json({
         ok: false,
-        message: "ไม่พบบัญชี Roblox นี้"
+        message: "ไม่พบ Roblox Username นี้"
       });
     }
 
     const avatar = await getRobloxAvatar(user.id);
 
-    res.json({
+    return res.json({
       ok: true,
-      userId: user.id,
-      username: user.name,
-      displayName: user.displayName,
-      avatar
+      user: userResponse(user, avatar)
     });
 
   } catch (error) {
-    logError("AVATAR LOOKUP", error);
+    console.error("[USERNAME LOOKUP]", error);
 
-    res.status(502).json({
+    return res.status(502).json({
       ok: false,
-      message: "ตรวจสอบ Roblox ไม่สำเร็จ กรุณาลองใหม่"
+      message: "ไม่สามารถตรวจสอบ Roblox ได้ในขณะนี้ กรุณาลองใหม่"
+    });
+  }
+});
+
+//==================================================
+// OLD AVATAR API - KEEP COMPATIBILITY
+//==================================================
+
+app.get("/api/roblox/avatar/:userId", async (req, res) => {
+  try {
+    const user = await getRobloxUser(req.params.userId);
+
+    if (!user) {
+      return res.status(404).json({
+        ok: false,
+        message: "ไม่พบ Roblox User"
+      });
+    }
+
+    const avatar = await getRobloxAvatar(user.id);
+
+    return res.json({
+      ok: true,
+      ...userResponse(user, avatar)
+    });
+
+  } catch (error) {
+    console.error("[AVATAR API]", error);
+
+    return res.status(502).json({
+      ok: false,
+      message: "Roblox API unavailable"
     });
   }
 });
@@ -193,186 +257,193 @@ app.post("/api/register", async (req, res) => {
   try {
     const fullName = String(req.body?.fullName || "").trim();
     const age = Number(req.body?.age);
-    const userId = Number(req.body?.robloxUserId);
+    const robloxUsername = String(
+      req.body?.robloxUsername || ""
+    ).trim();
 
-    // ตรวจสอบชื่อ
-    if (fullName.length < 2 || fullName.length > 80) {
+    if (fullName.length < 2 || fullName.length > 100) {
       return res.status(400).json({
         ok: false,
         message: "กรุณากรอกชื่อ-นามสกุลให้ถูกต้อง"
       });
     }
 
-    // ตรวจสอบอายุ
     if (!Number.isInteger(age) || age < 13 || age > 99) {
       return res.status(400).json({
         ok: false,
-        message: "อายุต้องอยู่ระหว่าง 13–99 ปี"
+        message: "กรุณากรอกอายุให้ถูกต้อง"
       });
     }
 
-    // ตรวจสอบ Roblox ID
-    if (!validRobloxId(userId)) {
+    if (!validUsername(robloxUsername)) {
       return res.status(400).json({
         ok: false,
-        message: "Roblox User ID ไม่ถูกต้อง"
+        message: "กรุณากรอก Roblox Username ให้ถูกต้อง"
       });
     }
 
-    // ตรวจสอบบัญชี Roblox
-    const user = await getRobloxUser(userId);
+    // ตรวจสอบ Username กับ Roblox อีกครั้งจาก Server
+    const user = await getRobloxUserByUsername(robloxUsername);
 
     if (!user) {
       return res.status(404).json({
         ok: false,
-        message: "ไม่พบบัญชี Roblox นี้"
+        message: "ไม่พบ Roblox Username นี้ กรุณาตรวจสอบอีกครั้ง"
       });
     }
 
-    const avatar = await getRobloxAvatar(userId);
+    const avatar = await getRobloxAvatar(user.id);
 
-    // ตรวจสอบข้อมูลซ้ำ
-    const { data: existing, error: findError } = await supabase
+    // ตรวจสอบการลงทะเบียนซ้ำ
+    const { data: existing, error: checkError } = await supabase
       .from("registrations")
-      .select("id")
-      .eq("roblox_user_id", userId)
+      .select("id, status")
+      .eq("roblox_user_id", String(user.id))
       .maybeSingle();
 
-    if (findError) {
-      logError("SUPABASE FIND REGISTRATION", findError);
-      throw findError;
+    if (checkError) {
+      console.error("[SUPABASE CHECK]", checkError);
+
+      return res.status(500).json({
+        ok: false,
+        message: "ไม่สามารถตรวจสอบข้อมูลการลงทะเบียนได้"
+      });
     }
 
     if (existing) {
       return res.status(409).json({
         ok: false,
-        message: "บัญชี Roblox นี้ลงทะเบียนแล้ว"
+        message: "บัญชี Roblox นี้ลงทะเบียนไว้แล้ว"
       });
     }
 
     // บันทึกข้อมูล
-    const { data: inserted, error: insertError } = await supabase
+    const registration = {
+      full_name: fullName,
+      age,
+      roblox_user_id: String(user.id),
+      roblox_username: user.name,
+      roblox_display_name: user.displayName || user.name,
+      avatar_url: avatar,
+      status: "approved"
+    };
+
+    const { data, error } = await supabase
       .from("registrations")
-      .insert({
-        full_name: fullName,
-        age,
-        roblox_user_id: userId,
-        roblox_username: user.name,
-        roblox_display_name: user.displayName,
-        avatar_url: avatar,
-        status: "approved"
-      })
-      .select("id")
+      .insert(registration)
+      .select()
       .single();
 
-    if (insertError) {
-      logError("SUPABASE INSERT REGISTRATION", insertError);
+    if (error) {
+      console.error("[SUPABASE INSERT]", error);
 
-      if (insertError.code === "23505") {
+      if (error.code === "23505") {
         return res.status(409).json({
           ok: false,
-          message: "บัญชี Roblox นี้ลงทะเบียนแล้ว"
+          message: "บัญชี Roblox นี้ลงทะเบียนไว้แล้ว"
         });
       }
 
-      throw insertError;
+      return res.status(500).json({
+        ok: false,
+        message: "บันทึกข้อมูลไม่สำเร็จ กรุณาลองใหม่"
+      });
     }
 
-    console.log("Registration successful:", {
-      registrationId: inserted?.id,
-      robloxUserId: userId,
-      username: user.name
-    });
+    console.log(
+      `[REGISTER] ${user.name} (${user.id}) registered`
+    );
 
     return res.status(201).json({
       ok: true,
       message: "ลงทะเบียนสำเร็จ",
       registration: {
-        fullName,
-        age,
-        robloxUserId: userId,
+        id: data.id,
+        fullName: data.full_name,
+        age: data.age,
+        userId: String(user.id),
         username: user.name,
+        displayName: user.displayName || user.name,
         avatar
       }
     });
 
   } catch (error) {
-    logError("REGISTRATION ERROR", error);
+    console.error("[REGISTER ERROR]", error);
 
-    res.status(500).json({
+    return res.status(502).json({
       ok: false,
-      message: "บันทึกข้อมูลไม่สำเร็จ กรุณาลองใหม่"
+      message: "ระบบตรวจสอบ Roblox ขัดข้อง กรุณาลองใหม่"
     });
   }
 });
 
 //==================================================
-// WHITELIST CHECK
-// Roblox Server เท่านั้นที่เรียก API นี้
+// WHITELIST CHECK - ROBLOX GAME
 //==================================================
 
-app.post("/api/whitelist/check", requireApiKey, async (req, res) => {
-  try {
-    const userId = Number(req.body?.userId);
+app.post(
+  "/api/whitelist/check",
+  requireApiKey,
+  async (req, res) => {
+    try {
+      const userId = String(req.body?.userId || "");
 
-    if (!validRobloxId(userId)) {
-      return res.status(400).json({
+      if (!validRobloxId(userId)) {
+        return res.status(400).json({
+          ok: false,
+          message: "Invalid UserId"
+        });
+      }
+
+      const { data, error } = await supabase
+        .from("registrations")
+        .select("id, status")
+        .eq("roblox_user_id", userId)
+        .eq("status", "approved")
+        .maybeSingle();
+
+      if (error) {
+        console.error("[WHITELIST CHECK]", error);
+
+        return res.status(500).json({
+          ok: false,
+          message: "Database error"
+        });
+      }
+
+      return res.json({
+        ok: true,
+        whitelisted: Boolean(data)
+      });
+
+    } catch (error) {
+      console.error("[WHITELIST ERROR]", error);
+
+      return res.status(500).json({
         ok: false,
-        whitelisted: false,
-        message: "Invalid userId"
+        message: "Internal server error"
       });
     }
-
-    const { data, error } = await supabase
-      .from("registrations")
-      .select("roblox_user_id,status")
-      .eq("roblox_user_id", userId)
-      .eq("status", "approved")
-      .maybeSingle();
-
-    if (error) {
-      logError("SUPABASE WHITELIST CHECK", error);
-      throw error;
-    }
-
-    res.json({
-      ok: true,
-      whitelisted: Boolean(data)
-    });
-
-  } catch (error) {
-    logError("WHITELIST CHECK ERROR", error);
-
-    res.status(500).json({
-      ok: false,
-      whitelisted: false,
-      message: "Database error"
-    });
   }
+);
+
+//==================================================
+// FRONTEND
+//==================================================
+
+app.get(/.*/, (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
 //==================================================
-// WEBSITE
-//==================================================
-
-app.get("*", (_req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"), (error) => {
-    if (error) {
-      logError("WEBSITE FILE ERROR", error);
-
-      if (!res.headersSent) {
-        res.status(404).send("index.html not found");
-      }
-    }
-  });
-});
-
-//==================================================
-// START SERVER
+// START
 //==================================================
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Duck CITY Whitelist listening on ${PORT}`);
-  console.log("Website directory:", __dirname);
-  console.log("Registration API ready");
+  console.log("----------------------------------");
+  console.log(" DUCK CITY WHITELIST");
+  console.log(` Server running on port ${PORT}`);
+  console.log(" Username registration enabled");
+  console.log("----------------------------------");
 });
